@@ -1,0 +1,10 @@
+# Generated output (15 MB, regenerate with tanimoto.py)
+output.csv
+
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+.idea/
+.vscode/
