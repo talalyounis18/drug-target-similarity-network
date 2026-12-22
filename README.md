@@ -66,7 +66,7 @@ $$T(a, b) = \frac{|F_a \cap F_b|}{|F_a \cup F_b|}$$
 **Ligand-set summary statistic.** For two proteins with ligand sets *A* and *B*, similarity is
 summarized by the total of all cross-set Tanimoto scores above a 0.5 threshold:
 
-$$T_{\text{summary}}(A, B) = \sum_{a \in A} \sum_{b \in B} T(a, b) \cdot \mathbb{1}[T(a, b) > 0.5]$$
+$$T_{\text{summary}}(A, B) = \sum_{a \in A} \sum_{b \in B} T(a, b) \cdot \mathbf{1}\left[ T(a, b) > 0.5 \right]$$
 
 Thresholding matters. Without it, the statistic is dominated by the long tail of low scores that
 every pair of large ligand sets accumulates, so it measures set size rather than chemical
@@ -76,7 +76,7 @@ similarity.
 Instead each protein pair gets its own null distribution: draw *n* = 500 random ligand sets of the
 same sizes from the full drug set (with replacement), recompute T_summary, and report
 
-$$p = \frac{\#\{i : T^{(i)}_{\text{summary}} \geq T^{\text{obs}}_{\text{summary}}\}}{n}$$
+$$p = \frac{1}{n} \sum_{i=1}^{n} \mathbf{1}\left[ T^{(i)}_{\text{summary}} \geq T^{\text{obs}}_{\text{summary}} \right]$$
 
 This is a one-sided empirical *p*-value conditioned on set size, which is what makes scores
 comparable across protein pairs of very different ligand-set sizes. Protein pairs with *p* ≤ 0.05
