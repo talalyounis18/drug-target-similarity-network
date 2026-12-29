@@ -1,48 +1,50 @@
-import sys
-import pandas
-import networkx
+"""Draw the protein network with nodes colored by therapeutic indication."""
+
+import argparse
+
 import matplotlib.pyplot as plt
+import networkx as nx
+import pandas as pd
 
-# Node color for each indication
-COLORS = {"bp": "red",
-          "bp;cholesterol": "green",
-          "bp;cholesterol;diabetes": "blue",
-          "bp;diabetes": "purple"}
+INDICATION_COLORS = {
+    "bp": "red",
+    "bp;cholesterol": "green",
+    "bp;cholesterol;diabetes": "blue",
+    "bp;diabetes": "purple",
+}
 
 
-def plot_graph(edgelist_file, nodes_file, output_file):
-
-    """This function takes in as input an edge_list file, a nodes_file, and an output_file, and draws
-     the protein network with nodes labeled by uniprot_id and colored by indication"""
-
-    graph = networkx.read_edgelist(edgelist_file)
-
-    nodes = pandas.read_csv(nodes_file)
-
-    # uniprot_accession -> uniprot_id, and uniprot_id -> indications
+def plot_network(edgelist_file, nodes_file, output_file):
+    """Save a drawing of the network, with nodes labeled by UniProt ID."""
+    nodes = pd.read_csv(nodes_file)
     accession_to_id = dict(zip(nodes["uniprot_accession"], nodes["uniprot_id"]))
     id_to_indication = dict(zip(nodes["uniprot_id"], nodes["indications"]))
 
-    # Rename nodes from accessions to uniprot_ids
-    graph = networkx.relabel_nodes(graph, accession_to_id)
+    graph = nx.read_edgelist(edgelist_file)
+    graph = nx.relabel_nodes(graph, accession_to_id)
 
-    # One color per node, in the same order as graph.nodes
-    node_colors = [COLORS[id_to_indication[node]] for node in graph.nodes]
+    # Colors must be in the same order as graph.nodes.
+    node_colors = [INDICATION_COLORS[id_to_indication[node]] for node in graph.nodes]
 
     plt.figure(figsize=(8, 8))
-    networkx.draw_networkx(graph, node_color=node_colors, font_size=8)
+    nx.draw_networkx(graph, node_color=node_colors, font_size=8)
     plt.axis("off")
     plt.savefig(output_file, dpi=150)
     plt.close()
 
 
+def parse_args():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("edgelist_file")
+    parser.add_argument("nodes_file")
+    parser.add_argument("output_file")
+    return parser.parse_args()
+
+
 def main():
+    args = parse_args()
+    plot_network(args.edgelist_file, args.nodes_file, args.output_file)
 
-    if len(sys.argv) != 4:
-        print("Usage: python3 plot_graph.py <network_edgelist.txt> <protein_nodes.csv> <output.png>")
-        return
-
-    plot_graph(sys.argv[1], sys.argv[2], sys.argv[3])
 
 if __name__ == "__main__":
     main()

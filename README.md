@@ -85,7 +85,7 @@ become edges.
 ## Repository layout
 
 ```
-chemoUtils.py     fingerprint/target lookups, Tanimoto, T_summary, bootstrap
+chemo_utils.py    fingerprint/target lookups, Tanimoto, T_summary, bootstrap
 tanimoto.py       all-pairs similarity + the three histograms
 pvalue.py         bootstrap p-value for one protein pair
 networkgen.py     p-values for all protein pairs -> network_edgelist.txt
